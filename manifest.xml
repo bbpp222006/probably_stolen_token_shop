@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>token_shop</ID>
+  <Name>Token Shop</Name>
+  <Author>varitia</Author>
+  <ModVersion>0.3.0</ModVersion>
+  <Description>Token Relay v0.3: physical 5-band Token qualities (Q1-Q4 + contraband Q?), Token Storage Array with connected-vessel auto-equalization &amp; 5-slider blending, Token Analyzer, 6 toggleable 2x2 Subscription Accounts with heat &amp; ban risks, vanilla-module Compute Rigs with orthogonal cluster &amp; water-filling output, 3 storage media specs, fake-label inspection &amp; Q? repeat-customer buff.</Description>
+  <GameVersions>
+    <Version>1.0.0</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies>
+    <Assembly>TokenShop.dll</Assembly>
+  </Assemblies>
+  <Capabilities />
+</Manifest>

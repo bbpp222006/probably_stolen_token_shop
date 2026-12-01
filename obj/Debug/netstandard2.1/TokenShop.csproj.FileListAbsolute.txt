@@ -1,0 +1,10 @@
+C:\code\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.csproj.AssemblyReference.cache
+C:\code\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.GeneratedMSBuildEditorConfig.editorconfig
+C:\code\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.AssemblyInfoInputs.cache
+C:\code\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.AssemblyInfo.cs
+C:\code\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.csproj.CoreCompileInputs.cache
+C:\code\probably_stolen_token_shop\bin\Debug\netstandard2.1\TokenShop.deps.json
+C:\code\probably_stolen_token_shop\bin\Debug\netstandard2.1\TokenShop.dll
+C:\code\probably_stolen_token_shop\bin\Debug\netstandard2.1\TokenShop.pdb
+C:\code\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.dll
+C:\code\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.pdb

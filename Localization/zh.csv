@@ -1,0 +1,236 @@
+# Token Shop v0.3 - 简体中文
+type_token,Token
+
+# 质量等级
+grade_q1,劣质 (Q1)
+grade_q2,标准 (Q2)
+grade_q3,满血 (Q3)
+grade_q4,旗舰 (Q4)
+grade_none,空
+grade_short_q1,劣质
+grade_short_q2,标准
+grade_short_q3,满血
+grade_short_q4,旗舰
+
+# 三种存储介质
+item_flash_chip_name,一次性闪存片 [{0}] ({1})
+item_flash_chip_desc,"只读一次性 Token 闪存片，内含 {0} 枚 Token（标称：{1}）。拖到 Token 存储阵列或可擦写盘上即可倒出，用完清零变废品。"
+item_flash_chip_flavor,"里面好像只有一串密钥。"
+item_flash_chip_empty_name,废弃闪存片（已清零）
+item_flash_chip_empty_desc,内部 Token 已完全倒出的一次性闪存片，无法再次写入，仅剩废品残值。
+
+item_disk_std_empty_name,标准可擦写盘（空）
+item_disk_std_empty_desc,"1×2 标准可擦写 Token 存储盘（容量：{0}）。可插入 Token 存储阵列扩容，或摆在算力机器旁接收夜间产出。"
+item_disk_std_filled_name,标准盘 [{0}] ({1})
+item_disk_std_filled_desc,"1×2 可擦写盘，存有 {0}/{1} 枚 Token（标称：{2}）。支持介质间直接倒腾混合、插入存储阵列均分或使用标签机改标。"
+item_disk_std_flavor,"中转站的主力周转介质，可靠、耐磨、还能随时改标。"
+
+item_disk_ent_empty_name,企业级高密冷储盘（空）
+item_disk_ent_empty_desc,"2×2 奢侈级高密冷储盘（容量：{0}，单格密度翻倍）。可插存储阵列大幅扩容，上层区收购商对其额外给予 +5% 封装溢价。"
+item_disk_ent_filled_name,高密冷储盘 [{0}] ({1})
+item_disk_ent_filled_desc,"2×2 奢侈级冷储盘，存有 {0}/{1} 枚 Token（标称：{2}）。受上层区收购商信赖（额外 +5% 溢价）。"
+item_disk_ent_flavor,"镀金母线封装的企业级冷储介质，上层区大客户只认这种排面。"
+
+tooltip_flash_spent,状态：已用完清零（只读废品）
+tooltip_media_empty,空介质（容量：{0} Token  |  空盘底价：{1} 信用点）
+tooltip_media_amount,已存 Token：{0} / {1}
+tooltip_media_label,标称品质：{0}（{1}x 倍率）
+tooltip_media_overt_qx,违禁品：内含高比例无审查违禁 Q? Token！
+tooltip_media_analyzed_grade,[已分析] 真实品质：{0}（纯度 S={1}） — {2}
+tooltip_label_match,标签真实
+tooltip_label_fake,假标预警！
+tooltip_media_breakdown,真实成分：{0}
+tooltip_media_true_val,真实内含估值：{0} 信用点（柜台标称价：{1}）
+tooltip_media_covert_qx,暗掺警告：检出隐蔽违禁 Q? 成分（{0} 枚，占比 {1}%）！
+tooltip_media_unverified,未检测 — 使用 Token 分析仪可检出真实 Q1–Q4 / Q? 成分与假标。
+tooltip_flash_hint,「使用」点 Token 存储阵列可一键倒入并清零；点可擦写盘可按比例倒出。
+tooltip_disk_hint,「使用」点另一张盘可按比例混合倒出；点存储阵列可倒入；可用原版标签机改标。
+
+# 介质互倒 & 标签机窗口
+ui_xfer_title,介质互倒与质量混合
+ui_xfer_source,来源介质：{0}（{1}/{2}）
+ui_xfer_target,目标介质：{0}（{1}/{2}，最多可倒：{3}）
+ui_xfer_mix_note,倒出时内部 Q1–Q4 与 Q? 将按数量比例自动混合，并清除双方已检测标记。
+ui_xfer_placeholder,输入倒出数量...
+ui_xfer_btn_half,一半 ({0})
+ui_xfer_btn_max,最大 ({0})
+ui_xfer_btn_confirm,确认倒出混合
+ui_xfer_btn_cancel,取消
+
+ui_label_title,Token 品质标签机
+ui_label_target,目标介质：{0}（{1} 枚 Token）
+ui_label_current,当前标称品质：{0}
+ui_label_prompt,选择要打印的标称品质（贴假标可抬高报价，但面临买家抽检验货风险！）：
+ui_cfg_btn_close,关闭
+
+# 六种 2x2 订阅账户
+acc_type_black,黑色账户
+acc_type_blue,蓝色账户
+acc_type_blackpink,黑粉色账户
+acc_type_rainbow,彩虹账户
+acc_type_white,白色账户
+acc_type_orange,橙色账户
+acc_logo_black,黑色机器人（开源/本地）
+acc_logo_blue,蓝色小鱼
+acc_logo_blackpink,粉色爱心与小虎牙（违禁无审查）
+acc_logo_rainbow,彩虹猫猫头
+acc_logo_white,白色龙尾巴
+acc_logo_orange,棕色书本与橙色菊花
+acc_state_on,启用
+acc_state_off,停用
+
+item_token_account_v3_name,{0} [{1}] (剩{2}天)
+item_token_account_v3_desc,"2×2 订阅账户（{0}）。启用时每晚产出 {1} Token（{2}）并自动写入存储阵列，剩余有效期 {3} 晚。"
+item_token_account_expired_name,{0}（已过期）
+item_token_account_expired_desc,该订阅账户已超过有效期，无法继续产出 Token。
+item_token_account_banned_name,{0}（已封禁）
+item_token_account_banned_desc,上游风控永久封禁了该账户。不再产出任何 Token，且已无交易价值。
+item_token_account_flavor,"2×2 中转订阅凭证（{0}）。右键「切换」可自由启停以轮班散热。"
+tooltip_acc_status_on,状态：启用中  |  每晚产出：+{0}（{1}）
+tooltip_acc_status_off,状态：已停用（每晚散热 -18 热度，剩余天数不扣减）
+tooltip_acc_days_v3,剩余有效期：{0} / {1} 晚  |  启用增热：+{2}/晚
+tooltip_acc_ban_risk_v3,今晚封号风险：{0}%（保底 {1}% + 睡前热度 {2}）
+tooltip_acc_ban_paused,今晚封号风险：0%（已停用  |  当前热度：{0}，保底：{1}%）
+tooltip_acc_banned,状态：已封禁 — 永久停止产出。
+tooltip_acc_expired,状态：已过期 — 不再产生 Token。
+tooltip_acc_produced,累计已产出：{0} Token
+tooltip_acc_hint_v3,右键「切换」启停账户；启用时每晚自动写入同机架或全局的 Token 存储阵列。右键「配置」打开中转总控台。
+
+# 算力机器 v0.3
+item_token_rig_name,Token 算力机器
+item_token_rig_desc_v3,"3×3 算力推理机，仅兼容原版通用机器模块。品质加成自动平滑提升 Q1/Q2/Q3 配比（封顶 Q3，不产 Q4/Q?）。必须正交紧邻存储阵列或可擦写盘才能落盘（多目标自动均分顺延）；紧邻通电算力机可激活集群加成（每台 +15% 性能、+12% 品质，上限 4 台）。"
+item_token_rig_flavor,"整夜轰鸣，把空间站电力和模块算力炼成稳定 Token。"
+ui_rig_panel_modules,原版模块槽
+ui_rig_panel_control,算力状态
+ui_rig_label_power,供电
+ui_rig_label_yield,预计产出
+ui_rig_label_cluster,算力集群
+ui_rig_status_online,通电 ({0}kJ)
+ui_rig_status_no_power,未通电 ({0}kJ)
+ui_rig_btn_console,中转总控台
+tooltip_rig_yield_v3,预计今晚产出：+{0} Token（{1}，纯度 S={2}）
+tooltip_rig_ratio_v3,预计配比：Q3:{0} | Q2:{1} | Q1:{2}（总性能 {3}%，总品质 {4}%）
+tooltip_rig_cluster_v3,集群邻接：{0}/{1} 台通电算力机（+{2}% 性能，+{3}% 品质，不降耗能）
+tooltip_rig_power_off,电力不足：请插入有电电池或市电转换器。
+tooltip_rig_no_target,无输出目标：请将本机正交紧邻 Token 存储阵列或可擦写盘摆放！
+tooltip_rig_targets_ok,输出就绪：已邻接 {0} 个可写目标（多目标自动均分顺延）。
+tooltip_rig_total,累计产出：{0} Token
+
+# Token 存储阵列
+item_token_array_name,Token 存储阵列
+item_token_array_desc,"3×3 核心中转存储与混装机器。使用「电子元件」升级内置容量（600→5,000），使用「金属锭」扩容左侧介质槽位（2×2→6×4）。槽内可擦写盘与内置池自动连通均分；将盘拖入中栏输入槽即可用 5 档滑块精准灌装 Q4/Q3/Q?/Q2/Q1 并移至输出槽。"
+item_token_array_flavor,"中转站的心脏：连通器守恒，按比例精准勾兑。"
+ui_arr_panel_media,存储介质槽位
+ui_arr_panel_alloc,输出调配操作
+ui_arr_panel_output,输出槽
+ui_arr_equalize_hint,槽内介质自动均分
+ui_arr_out_hint,成品介质
+ui_arr_btn_write,写 入
+ui_arr_insert_disk,拖入可擦写盘到输入槽
+ui_arr_output_full,请先取走输出槽介质
+tooltip_arr_storage,阵列总存量：{0} / {1} Token（内置：{2}，槽内盘：{3} 张）
+tooltip_arr_bands,各档存量：{0}
+tooltip_arr_upg_elec,内置容量 Lv.{0}→Lv.{1} ({2})：使用「电子元件」升级 ({3}/{4})
+tooltip_arr_upg_elec_max,内置容量：已满级 (Lv.4 / 5,000)
+tooltip_arr_upg_ingot,介质槽位 Lv.{0}→Lv.{1} ({2}×{3})：使用「金属锭」扩容 ({4}/{5})
+tooltip_arr_upg_ingot_max,介质槽位：已满级 (Lv.3 / 6×4)
+
+# Token 分析仪
+item_token_analyzer_name,Token 分析仪
+item_token_analyzer_desc,"零耗电精密检定仪（与原版水质分析仪同尺寸）。对任意 Token 存储介质（含柜台未购货品）使用，永久显示 Q1–Q4 与违禁 Q? 精确占比、真实内含估值、假标预警，并可在柜台当场揭穿假标。"
+item_token_analyzer_flavor,"收高价旗舰盘之前不扫一眼，活该被贩子宰。"
+ui_scan_title,Token 质量分析仪
+ui_scan_empty,目标介质：{0}（空 0/{1}）
+ui_scan_no_tokens,介质内暂无 Token。
+ui_scan_header,检测目标：{0}（{1} / {2} Token）
+ui_scan_grade,标称：{0}  |  真实：{1}（纯度 S={2}）  [{3}]
+ui_scan_value,真实内含估值：{0} 信用点  |  当前标称报价：{1} 信用点
+ui_scan_warn_overt,违禁警报：显性违禁 Q? 占比 {0}%（≥ 25%）！
+ui_scan_warn_covert,暗掺警告：检出隐蔽违禁 Q? 成分（{0} 枚，{1}%）！
+ui_scan_warn_clean,违禁检测：合规（不含 Q?）
+ui_scan_btn_confront,揭穿假标（改回真实报价）
+ui_scan_btn_match,校准为真实标签
+ui_scan_msg_confronted,已当场揭穿假标！柜台报价已按真实品质重算。
+ui_scan_msg_matched,已将标签校准为真实品质。
+ui_scan_status_ready,检测结果已永久记录在物品提示上（混合或重新改标后清除）。
+dialog_confront_fake_token,"行吧行吧，被你扫出来了……我按真实品质给你算价。"
+
+# 独立 Token 机器区
+item_token_bay_name,Token 机器区（算力机架）
+item_token_bay_desc_v3,"专属 12×10 Token 机器分区仓。将算力机器与存储阵列/可擦写盘正交紧邻摆放即可组集群并夜间落盘；放入其中的 2×2 账户优先写入本机架内的存储阵列。"
+item_token_bay_flavor,"专业中转站标配，把你的阵列、算力集群与号池整齐排布。"
+ui_bay_panel_zone,Token 机器区
+ui_bay_panel_ctrl,中转控制
+ui_bay_btn_console,中转总控台
+tooltip_bay_summary_v3,"机架概览：{0} 台阵列({1}/{2}) | {3} 台算力机({4} 就绪) | 账户 {5}开/{6}停"
+tooltip_bay_risky,风险警告：机架内有 {0} 个启用中的账户今晚存在封号风险！
+tooltip_bay_yield,本机架预计今晚产出：+{0} Token
+tooltip_bay_hint,独立 Token 机器区 (12×10)。右键「配置」打开中转总控台。
+
+# 中转总控台 v0.3
+ui_console_title,Token 中转站总控台
+ui_console_arrays_v3,实体存储阵列 ({0} 台)：{1} / {2} Token  |  真实估值：{3} 信用点
+ui_console_bands_v3,阵列总库存：{0}
+ui_console_loose_v3,散装流动介质：{0} 张存储盘 / {1} 张闪存片（共存 {2} Token）
+ui_console_last_night_v3,昨夜入库：+{0}（账户：+{1} | 算力机：+{2}）
+ui_console_last_lost, | 满仓溢失：{0}
+ui_console_last_night_banned, | 昨夜封号：{0}
+ui_console_repeat_on,Q? 回头客上头增益：{0}/3 层（剩 {1} 天） → 买家刷新 +{2}%、预算 +{2}%
+ui_console_repeat_off,Q? 回头客上头增益：未激活 (0/3)
+ui_console_accounts_v3,订阅账户 (2×2)：{0} 启用 / {1} 停用 / {2} 过期 / {3} 封禁  →  今晚：+{4}
+ui_console_ban_risk,今晚封号预警：{0} 个启用账户存在风控风险（最高封号率：{1}%）
+ui_console_ban_safe,今晚封号预警：所有启用账户无风控风险 (0%)
+ui_console_rigs_v3,算力机器：{0} 台就绪 / {1} 台闲置（缺电或无邻接目标）  →  今晚：+{2}
+ui_console_tonight,预计今晚总计产出：+{0} Token
+ui_console_btn_refresh,刷新状态
+ui_console_msg_refreshed,已刷新中转站实时实体库存与风控状态。
+ui_console_ready_v3,"提示：所有 Token 均存放于实体存储阵列与介质中；打开存储阵列即可通过 5 档滑块精准调配出货。"
+
+# 顾客台词
+client_token_buyer_name,下层 Token 买家
+client_token_buyer_greet,"听说你这儿搞 Token 中转？什么品质我都要，把存好 Token 的盘、闪存片或有效账户放上来吧。"
+client_token_broker_name,上层区 Token 收购商
+client_token_broker_greet,"我只收标称「满血/旗舰」的合规 Token 介质及高阶有效账户，出价 +10%（企业冷储盘再 +5%）——但我会严格验货。"
+client_token_seller_name,Token 贩子
+client_token_seller_greet,"刚淘到一批便宜的 Token 存储盘、空盘和一次性闪存片，折扣很大，要不拿分析仪扫扫看？"
+client_token_trader_name,Token 交易员
+client_token_trader_greet,"空盘、满盘、闪存片我都有；你手头有多余的 Token 介质我也可以按市价收。"
+client_acc_broker_name,二手账号黄牛
+client_acc_broker_greet_v3,"新鲜出炉的 2×2 订阅账户和一次性闪存片！高热度黑号给大折扣——买回去先右键停用散热，安全了再开机！"
+client_hw_dealer_name,算力硬件商
+client_hw_dealer_greet_v3,"准备扩建中转站？我带了算力机器、Token 存储阵列、Token 分析仪、专属机架和高密冷储盘。"
+client_token_wrong_item,"我只收有效的 Token 介质或未过期/未封禁的账户，空盘和废品别放上来。"
+client_token_right_item,"校验通过，货真价实。"
+client_broker_below_grade,"这货的标称档次不够格，或者带违禁标签。我只收合规的「满血 / 旗舰」介质或高阶账户。"
+client_buyer_caught_fake,"喂！你这盘贴的假标吧？里面的 Token 根本不是这档次，我不收！"
+client_trader_caught_fake,"别装了，我测出来这盘贴了假标/掺了东西。最多按真实内含价值的 70% 收，卖不卖随便你。"
+client_broker_caught_report,"居然敢拿假标盘或暗掺违禁 Q? 糊弄上层区客户？！我已经把你的中转站举报给上游风控，你手上所有账户立刻 +25 热度（共 {0} 个受连坐）！"
+
+# Wild's Network 人脉升级 (v0.3)
+net_tab_relay,Token 中转站
+net_sub_relay,中转站基建
+net_upg_starter_title,中转站起步套装
+net_upg_starter_desc,"向后柜台配送 1× 12×10 Token 机器区、1× Token 存储阵列、1× Token 分析仪、2× 1×2 标准可擦写盘与 1× 干净 4 天黑色账户。"
+net_upg_rig_title,算力机器套装
+net_upg_rig_desc_v3,"向后柜台配送 1× 3×3 Token 算力机器与 1× 1×2 标准可擦写盘。复用原版通用模块，需正交紧邻存储阵列或盘输出。"
+net_upg_extra_rig_title,增购算力机器
+net_upg_extra_rig_desc_v3,"每 5 天可重复订购：向后柜台配送 1× 3×3 Token 算力机器，用于搭建正交邻接算力集群（每台邻接 +15% 性能、+12% 品质）。"
+net_upg_hd_title,高密存储扩容包
+net_upg_hd_desc,"每 6 天可重复订购：向后柜台配送 1× 额外 Token 存储阵列与 1× 2×2 企业级高密冷储盘（3,200 容量、奢侈品）。升级所需电子元件与金属锭由原版探索获取。"
+
+# 模组设置
+cfg_unit_price_label,Token 基准单价（信用点）
+cfg_unit_price_tip,计算 Q1(0.6x)/Q2(1.0x)/Q3&Q?(1.55x)/Q4(2.4x) 价值的全局基准单价（默认 1.0）。
+cfg_compute_output_label,算力机器每晚基础产出
+cfg_compute_output_tip,算力机器通电后每晚产出的基础 Token 数量（默认 100）。
+cfg_compute_power_label,算力机器基础耗电 (kJ/晚)
+cfg_compute_power_tip,算力机器每晚消耗的基础电量，受原版效率模块减免（默认 8）。
+cfg_ban_risk_mult_label,账号封号风险系数（热度倍率）
+cfg_ban_risk_mult_tip,"每晚封号率 = 保底封号率 + Round(睡前热度 × 系数)，上限 95%（默认 0.5）。"
+cfg_scalper_stolen_chance_label,黑市黄牛账号带热度概率 (%)
+cfg_scalper_stolen_chance_tip,二手账号黄牛出售的账户携带初始赃物热度的概率（默认 75%）。
+cfg_buyer_chance_label,每日下层 Token 买家概率 (%)
+cfg_seller_chance_label,每日 Token 贩子概率 (%)
+cfg_trader_chance_label,每日 Token 交易员概率 (%)
+cfg_account_broker_chance_label,每日二手账号黄牛概率 (%)
+cfg_hardware_dealer_chance_label,每日算力硬件商概率 (%)
