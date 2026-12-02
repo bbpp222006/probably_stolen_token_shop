@@ -162,7 +162,7 @@ namespace TokenShop
             {
                 return;
             }
-            if (PlayerStore.Instance == null || PlayerStore.Instance.currentClientInstance == null)
+            if (!PlayerStore.HasInstance || PlayerStore.Instance.currentClientInstance == null)
             {
                 return;
             }
@@ -203,6 +203,64 @@ namespace TokenShop
             {
                 TokenRelayState.OnSoldContrabandQx(b.qx, b.Total);
             }
+        }
+    }
+
+    // === Vanilla WaterScannerUIManager integration for Token Analyzer ===
+
+    [HarmonyPatch(typeof(WaterScannerUIManager), nameof(WaterScannerUIManager.RefreshUI))]
+    public static class WaterScannerRefreshTokenPatch
+    {
+        static bool Prefix(WaterScannerUIManager __instance)
+        {
+            if (__instance != null && TokenMediaHelper.IsTokenMedia(__instance.currentWaterContainer))
+            {
+                TokenAnalyzerHelper.RefreshVanillaScannerUI(__instance);
+                return false;
+            }
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(WaterScannerUIManager), nameof(WaterScannerUIManager.OnConfront))]
+    public static class WaterScannerConfrontTokenPatch
+    {
+        static bool Prefix(WaterScannerUIManager __instance)
+        {
+            if (__instance != null && TokenMediaHelper.IsTokenMedia(__instance.currentWaterContainer))
+            {
+                TokenAnalyzerHelper.HandleVanillaConfront(__instance);
+                return false;
+            }
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(WaterScannerUIManager), nameof(WaterScannerUIManager.OnMatch))]
+    public static class WaterScannerMatchTokenPatch
+    {
+        static bool Prefix(WaterScannerUIManager __instance)
+        {
+            if (__instance != null && TokenMediaHelper.IsTokenMedia(__instance.currentWaterContainer))
+            {
+                TokenAnalyzerHelper.HandleVanillaMatch(__instance);
+                return false;
+            }
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(WaterScannerUIManager), nameof(WaterScannerUIManager.Close))]
+    public static class WaterScannerCloseTokenPatch
+    {
+        static bool Prefix(WaterScannerUIManager __instance)
+        {
+            if (__instance != null && TokenMediaHelper.IsTokenMedia(__instance.currentWaterContainer))
+            {
+                TokenAnalyzerHelper.HandleVanillaClose(__instance);
+                return false;
+            }
+            return true;
         }
     }
 }

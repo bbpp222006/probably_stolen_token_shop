@@ -8,15 +8,30 @@ namespace TokenShop
     {
         public const string TOKEN_COMPUTE_RIG_TAG = "TOKEN_COMPUTE_RIG_TAG";
         public const string TOKEN_RIG_TOTAL_PRODUCED_INT = "TOKEN_RIG_TOTAL_PRODUCED_INT";
-        public const string TOKEN_RIG_LAST_OUTPUT_INT = "TOKEN_RIG_LAST_OUTPUT_INT";
         public const string TOKEN_RIG_PENDING_CLUSTER_INT = "TOKEN_RIG_PENDING_CLUSTER_INT";
 
         public const string SPRITE_IDLE = "token_compute_rig_idle";
         public const string SPRITE_ON = "token_compute_rig_on";
 
+        public const int RIG_WIDTH = 2;
+        public const int RIG_HEIGHT = 4;
+
         public const int MAX_CLUSTER_NEIGHBORS = 4;
         public const int CLUSTER_PERF_PER_NEIGHBOR = 15;
         public const int CLUSTER_QUAL_PER_NEIGHBOR = 12;
+
+        // Snapshot of operational rigs taken at bedtime before any rig drains its battery during cycle end
+        private static readonly HashSet<GameItem> BedtimeOperationalRigs = new HashSet<GameItem>();
+
+        public static void BeginNightSnapshot()
+        {
+            BedtimeOperationalRigs.Clear();
+        }
+
+        public static void EndNightSnapshot()
+        {
+            BedtimeOperationalRigs.Clear();
+        }
 
         public static bool IsComputeRig(GameItem item) => item != null && item.IsTag(TOKEN_COMPUTE_RIG_TAG);
 
@@ -48,32 +63,110 @@ namespace TokenShop
             return count;
         }
 
-        public static List<GameItem> FindAdjacentOutputTargets(GameItem machine)
+        private static bool IsWritableStorageTarget(GameItem adj)
         {
-            List<GameItem> result = new List<GameItem>();
-            if (!IsComputeRig(machine) || machine.parentInventory == null) return result;
-            List<GameItem> neighbors = machine.FindAdjacentType<GameItem>();
-            if (neighbors == null) return result;
-
-            foreach (GameItem adj in neighbors)
+            if (adj == null || !GeneralHelper.IsItemOwned(adj)) return false;
+            if (TokenStorageArrayHelper.IsStorageArray(adj) && TokenStorageArrayHelper.GetTotalFreeSpace(adj) > 0)
             {
-                if (adj == null || adj == machine || !GeneralHelper.IsItemOwned(adj)) continue;
-                if (TokenStorageArrayHelper.IsStorageArray(adj) && TokenStorageArrayHelper.GetTotalFreeSpace(adj) > 0)
+                return true;
+            }
+            if (TokenMediaHelper.IsWritableMedia(adj) && TokenMediaHelper.GetFreeSpace(adj) > 0)
+            {
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Pure BFS traversal over orthogonally connected Compute Rigs and all unique writable storage targets adjacent to the cluster.
+        /// </summary>
+        public static void CollectConnectedClusterAndTargets(
+            GameItem start,
+            Func<GameItem, IEnumerable<GameItem>> getNeighbors,
+            Func<GameItem, bool> isRigOperational,
+            Func<GameItem, bool> isValidStorageTarget,
+            out List<GameItem> clusterRigs,
+            out List<GameItem> outputTargets)
+        {
+            clusterRigs = new List<GameItem>();
+            outputTargets = new List<GameItem>();
+            if (start == null || !IsComputeRig(start) || getNeighbors == null) return;
+
+            HashSet<GameItem> visitedRigs = new HashSet<GameItem>();
+            HashSet<GameItem> visitedTargets = new HashSet<GameItem>();
+            Queue<GameItem> queue = new Queue<GameItem>();
+
+            visitedRigs.Add(start);
+            clusterRigs.Add(start);
+            queue.Enqueue(start);
+
+            while (queue.Count > 0)
+            {
+                GameItem cur = queue.Dequeue();
+                IEnumerable<GameItem> neighbors = getNeighbors(cur);
+                if (neighbors == null) continue;
+
+                foreach (GameItem adj in neighbors)
                 {
-                    result.Add(adj);
-                }
-                else if (TokenMediaHelper.IsWritableMedia(adj) && TokenMediaHelper.GetFreeSpace(adj) > 0)
-                {
-                    result.Add(adj);
+                    if (adj == null || adj == cur) continue;
+
+                    if (IsComputeRig(adj))
+                    {
+                        if (!visitedRigs.Contains(adj) && isRigOperational != null && isRigOperational(adj))
+                        {
+                            visitedRigs.Add(adj);
+                            clusterRigs.Add(adj);
+                            queue.Enqueue(adj);
+                        }
+                    }
+                    else if (isValidStorageTarget != null && isValidStorageTarget(adj))
+                    {
+                        if (visitedTargets.Add(adj))
+                        {
+                            outputTargets.Add(adj);
+                        }
+                    }
                 }
             }
-            return result;
+        }
+
+        /// <summary>
+        /// Finds all writable storage targets (Storage Arrays or writable Disks) orthogonally adjacent
+        /// to ANY operational Compute Rig in the connected cluster containing <paramref name="machine"/>.
+        /// </summary>
+        public static List<GameItem> FindAdjacentOutputTargets(GameItem machine, bool useBedtimeSnapshot = false)
+        {
+            return FindConnectedClusterAndTargets(machine, useBedtimeSnapshot, out _);
+        }
+
+        public static List<GameItem> FindConnectedClusterAndTargets(GameItem machine, bool useBedtimeSnapshot, out int connectedRigCount)
+        {
+            connectedRigCount = 0;
+            if (!IsComputeRig(machine) || machine.parentInventory == null)
+            {
+                return new List<GameItem>();
+            }
+
+            Func<GameItem, bool> isOperational = useBedtimeSnapshot
+                ? (Func<GameItem, bool>)(r => BedtimeOperationalRigs.Contains(r) || IsPoweredAndOperational(r))
+                : IsPoweredAndOperational;
+
+            CollectConnectedClusterAndTargets(
+                machine,
+                r => r.FindAdjacentType<GameItem>(),
+                isOperational,
+                IsWritableStorageTarget,
+                out List<GameItem> rigs,
+                out List<GameItem> targets
+            );
+            connectedRigCount = rigs.Count;
+            return targets;
         }
 
         public static bool CanRunTonight(GameItem machine)
         {
             if (!IsPoweredAndOperational(machine)) return false;
-            return FindAdjacentOutputTargets(machine).Count > 0;
+            return FindAdjacentOutputTargets(machine, useBedtimeSnapshot: false).Count > 0;
         }
 
         public static void GetEffectiveStats(GameItem machine, int? forcedClusterCount, out int totalPerf, out int totalQual, out int clusterCount)
@@ -143,9 +236,6 @@ namespace TokenShop
         public static int GetTotalProduced(GameItem machine) =>
             IsComputeRig(machine) ? Math.Max(0, machine.GetTagReadonly(TOKEN_RIG_TOTAL_PRODUCED_INT).GetInt()) : 0;
 
-        public static int GetLastOutput(GameItem machine) =>
-            IsComputeRig(machine) ? Math.Max(0, machine.GetTagReadonly(TOKEN_RIG_LAST_OUTPUT_INT).GetInt()) : 0;
-
         public static GameItem CreateComputeRig()
         {
             GameSlotInventory powerInv = new GameSlotInventory();
@@ -163,10 +253,6 @@ namespace TokenShop
                 TokenConfig.Loc("ui_rig_label_cluster", "Cluster"),
                 "0/4"
             );
-            MachineryButton consoleButton = new MachineryButton(
-                TokenConfig.Loc("ui_rig_btn_console", "Relay Console"),
-                () => TokenRelayConsoleUI.OpenConsole()
-            );
 
             // Panel order: 0 = power, 1 = modules (vanilla universal only), 2 = control
             PixelWindow contentWindow = MachineHelper.CreateMachineryWindow(
@@ -175,20 +261,20 @@ namespace TokenShop
                 MachineHelper.Panel(TokenConfig.Loc("ui_rig_panel_modules", "Modules"), moduleGrid, "module"),
                 MachineHelper.Panel(
                     TokenConfig.Loc("ui_rig_panel_control", "Compute"),
-                    MachineryStack.Vertical(statusText, outputText, clusterText, consoleButton),
+                    MachineryStack.Vertical(statusText, outputText, clusterText),
                     "control"
                 )
             );
 
             GameItem machine = ItemDirectory.CreateEmptyItem(TokenConfig.ItemIdTokenComputeRig)
-                .SetContentWindow(contentWindow)
-                .SetSpriteAndShapeFromMod(TokenConfig.ModId, SPRITE_IDLE);
-            Ensure3x3Shape(machine);
+                .SetContentWindow(contentWindow);
+            TokenConfig.ApplyModSprite(machine, SPRITE_IDLE);
+            TokenConfig.EnsureShape(machine, RIG_WIDTH, RIG_HEIGHT);
 
             machine.name = TokenConfig.Loc("item_token_rig_name", "Token Compute Rig");
             machine.shortDescription = TokenConfig.Loc(
                 "item_token_rig_desc_v3",
-                "3x3 modular inference rig. Accepts vanilla Universal modules only; Quality smoothly raises Q1/Q2/Q3 ratio (caps at Q3). Outputs overnight into orthogonally adjacent Token Storage Arrays or writable disks (water-filling). Adjacent powered rigs form a cluster (+15% Perf, +12% Qual each, max 4)."
+                "2x4 modular inference rig. Accepts vanilla Universal modules only; Quality smoothly raises Q1/Q2/Q3 ratio (caps at Q3). Adjacent powered rigs form a connected cluster (+15% Perf, +12% Qual per neighbor, max 4) and route overnight output to any storage array or writable disk touching the cluster."
             );
             machine.flavorText = TokenConfig.Loc("item_token_rig_flavor", "Hums all night turning station electricity into Tokens.");
             machine.unitValue = 680L;
@@ -197,7 +283,6 @@ namespace TokenShop
             machine.EnableTag("manufacture");
             machine.EnableTag("STANDARD_MACHINE_TAG");
             machine.EnableTag(TOKEN_COMPUTE_RIG_TAG);
-            machine.EnableTag("CONFIGURE_TAG");
 
             MachineryHelper.InitMachinery(machine, TokenConfig.ComputeBasePower);
             MachineHelper.SetupBatterySlot(powerInv, machine);
@@ -224,8 +309,8 @@ namespace TokenShop
                     $"{cluster}/{MAX_CLUSTER_NEIGHBORS}"
                 );
 
-                machine.SetSpriteAndShapeFromMod(TokenConfig.ModId, powered ? SPRITE_ON : SPRITE_IDLE);
-                Ensure3x3Shape(machine);
+                TokenConfig.ApplyModSprite(machine, powered ? SPRITE_ON : SPRITE_IDLE);
+                TokenConfig.EnsureShape(machine, RIG_WIDTH, RIG_HEIGHT);
                 machine.Validate();
             }
 
@@ -241,15 +326,7 @@ namespace TokenShop
                 (Action<GameItem, GameInventory, SlotMarker>)((_, __, ___) => RefreshStatus())
             );
 
-            machine.onConfigureSlotItemFunc = (self, _, __) =>
-            {
-                if (GeneralHelper.IsItemEffectivelyOwned(self))
-                {
-                    TokenRelayConsoleUI.OpenConsole();
-                }
-            };
-
-            // Snapshot cluster count BEFORE any rig draws power in onCycleEndSlotItemFunc
+            // Snapshot cluster count & operational membership BEFORE any rig draws power in onCycleEndSlotItemFunc
             machine.onCycleEndEarlySlotItemFunc = (curItem, _, __) =>
             {
                 if (!IsPoweredAndOperational(curItem))
@@ -257,6 +334,7 @@ namespace TokenShop
                     curItem.ModifyTag(TOKEN_RIG_PENDING_CLUSTER_INT, s => s.Enable().SetInt(-1));
                     return;
                 }
+                BedtimeOperationalRigs.Add(curItem);
                 int cluster = GetClusterNeighborCount(curItem);
                 curItem.ModifyTag(TOKEN_RIG_PENDING_CLUSTER_INT, s => s.Enable().SetInt(cluster));
             };
@@ -271,10 +349,9 @@ namespace TokenShop
                 int snapshotCluster = curItem.GetTagReadonly(TOKEN_RIG_PENDING_CLUSTER_INT).GetInt();
                 curItem.ModifyTag(TOKEN_RIG_PENDING_CLUSTER_INT, s => s.Enable().SetInt(-1));
 
-                List<GameItem> targets = FindAdjacentOutputTargets(curItem);
+                List<GameItem> targets = FindAdjacentOutputTargets(curItem, useBedtimeSnapshot: true);
                 if (targets.Count == 0)
                 {
-                    curItem.ModifyTag(TOKEN_RIG_LAST_OUTPUT_INT, s => s.Enable().SetInt(0));
                     RefreshStatus();
                     return;
                 }
@@ -290,13 +367,8 @@ namespace TokenShop
 
                     int nextTotal = GetTotalProduced(curItem) + stored.Total;
                     curItem.ModifyTag(TOKEN_RIG_TOTAL_PRODUCED_INT, s => s.Enable().SetInt(nextTotal));
-                    curItem.ModifyTag(TOKEN_RIG_LAST_OUTPUT_INT, s => s.Enable().SetInt(stored.Total));
 
                     MachineHelper.OnMachineActioned(curItem, moduleGrid);
-                }
-                else
-                {
-                    curItem.ModifyTag(TOKEN_RIG_LAST_OUTPUT_INT, s => s.Enable().SetInt(0));
                 }
 
                 RefreshStatus();
@@ -307,7 +379,6 @@ namespace TokenShop
                 loaded.EnableTag("CONTAINER_TAG");
                 loaded.EnableTag("STANDARD_MACHINE_TAG");
                 loaded.EnableTag(TOKEN_COMPUTE_RIG_TAG);
-                loaded.EnableTag("CONFIGURE_TAG");
                 MachineHelper.LoadUpgrade(loaded);
                 ModuleEffectHelper.ComputeAllModuleTempStat(moduleGrid.childItems);
                 ModuleHelper.ComputeModuleEffect(moduleGrid, null, loaded);
@@ -411,7 +482,7 @@ namespace TokenShop
             TokenGrade naturalGrade = TokenQuality.ComputeTrueGrade(projected);
             double purity = TokenQuality.ComputePurityScore(projected);
             bool powered = IsPoweredAndOperational(item);
-            List<GameItem> adjTargets = FindAdjacentOutputTargets(item);
+            List<GameItem> adjTargets = FindConnectedClusterAndTargets(item, useBedtimeSnapshot: false, out int clusterSize);
 
             builder.AddLine(
                 TokenConfig.Loc(
@@ -456,7 +527,7 @@ namespace TokenShop
                 else
                 {
                     builder.AddLine(
-                        TokenConfig.Loc("tooltip_rig_targets_ok", "Output Ready: Connected to {0} adjacent target(s) (Water-filling).", adjTargets.Count),
+                        TokenConfig.Loc("tooltip_rig_targets_ok", "Output Ready: Cluster ({0} rig(s)) linked to {1} storage target(s).", Math.Max(1, clusterSize), adjTargets.Count),
                         ignoreEmpty: true,
                         RenderHandler.ColorPalette.LightBlue
                     );
@@ -471,14 +542,6 @@ namespace TokenShop
                     ignoreEmpty: true,
                     RenderHandler.ColorPalette.LightTurquoise
                 );
-            }
-        }
-
-        private static void Ensure3x3Shape(GameItem item)
-        {
-            if (item.shape == null || item.shape.width != 3 || item.shape.height != 3)
-            {
-                item.SetShape(new GridShapeBuilder(3, 3).SetDataFill(1).Build());
             }
         }
     }

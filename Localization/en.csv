@@ -43,20 +43,10 @@ tooltip_media_breakdown,Composition: {0}
 tooltip_media_true_val,True Value: {0} Credits (Labeled Display: {1})
 tooltip_media_covert_qx,WARNING: Covert Q? adulteration detected ({0} Q?, {1}%)!
 tooltip_media_unverified,Unverified — Use Token Analyzer to reveal true Q1-Q4/Q? weights and fake labels.
-tooltip_flash_hint,Use on a Token Storage Array to dump all Tokens (chip becomes scrap), or Use on a writable disk to pour.
-tooltip_disk_hint,Use on another disk to pour/mix, Use on a Storage Array to dump, or use vanilla Labeler to edit grade label.
+tooltip_flash_hint,Use on a Token Storage Array or writable disk to pour all Tokens directly (chip becomes scrap once empty).
+tooltip_disk_hint,Use on another disk or Storage Array to pour/mix all Tokens directly, or use vanilla Labeler to edit grade label.
 
-# Media Transfer & Labeler UI
-ui_xfer_title,Pour & Mix Tokens
-ui_xfer_source,Source: {0} ({1}/{2})
-ui_xfer_target,Target: {0} ({1}/{2}, Max: {3})
-ui_xfer_mix_note,Q1-Q4 & Q? mix proportionally upon pouring and clear analyzed flags.
-ui_xfer_placeholder,Enter amount...
-ui_xfer_btn_half,Half ({0})
-ui_xfer_btn_max,Max ({0})
-ui_xfer_btn_confirm,Pour & Mix
-ui_xfer_btn_cancel,Cancel
-
+# Labeler UI
 ui_label_title,Token Grade Labeler
 ui_label_target,Target Media: {0} ({1} Tokens)
 ui_label_current,Current Label: {0}
@@ -94,11 +84,11 @@ tooltip_acc_ban_paused,Ban Risk Tonight: 0% (Paused  |  Current Heat: {0}, Base:
 tooltip_acc_banned,Status: BANNED — Permanently suspended.
 tooltip_acc_expired,Status: EXPIRED — No longer produces Tokens.
 tooltip_acc_produced,Lifetime Produced: {0} Tokens
-tooltip_acc_hint_v3,Right-click Toggle to Enable/Pause. Enabled accounts auto-route into your Storage Arrays (same rack first). Right-click Configure for Relay Console.
+tooltip_acc_hint_v3,Right-click Toggle to Enable/Pause. Enabled accounts auto-route into your Storage Arrays (same zone first).
 
 # Compute Rig v0.3
 item_token_rig_name,Token Compute Rig
-item_token_rig_desc_v3,"3x3 inference rig accepting vanilla Universal modules only. Quality smoothly raises Q1/Q2/Q3 mix (caps at Q3, never Q4/Q?). Must sit orthogonally adjacent to Storage Arrays or writable disks to output overnight (water-filling). Adjacent powered rigs form a Cluster (+15% Perf, +12% Qual each, max 4)."
+item_token_rig_desc_v3,"2x4 inference rig accepting vanilla Universal modules only. Quality smoothly raises Q1/Q2/Q3 mix (caps at Q3, never Q4/Q?). Adjacent powered rigs form a connected Cluster (+15% Perf, +12% Qual each, max 4) and route overnight output to any Storage Array or writable disk touching the cluster."
 item_token_rig_flavor,"Hums all night turning station electricity into liquid Tokens."
 ui_rig_panel_modules,Modules
 ui_rig_panel_control,Compute
@@ -107,13 +97,12 @@ ui_rig_label_yield,Yield
 ui_rig_label_cluster,Cluster
 ui_rig_status_online,ON ({0}kJ)
 ui_rig_status_no_power,NO PWR ({0}kJ)
-ui_rig_btn_console,Relay Console
 tooltip_rig_yield_v3,Projected Nightly Output: +{0} Tokens ({1}, S={2})
 tooltip_rig_ratio_v3,Breakdown: Q3:{0} | Q2:{1} | Q1:{2} (Total Perf {3}%, Qual {4}%)
 tooltip_rig_cluster_v3,Cluster Neighbors: {0}/{1} powered rig(s) (+{2}% Perf, +{3}% Qual, +0% Eff)
 tooltip_rig_power_off,Power Missing: Insert a charged battery or converter to run tonight.
-tooltip_rig_no_target,NO OUTPUT TARGET: Place orthogonally adjacent to a Token Storage Array or writable disk!
-tooltip_rig_targets_ok,Output Ready: Connected to {0} adjacent target(s) (Water-filling).
+tooltip_rig_no_target,NO OUTPUT TARGET: Place this rig or its connected cluster orthogonally adjacent to a Token Storage Array or writable disk!
+tooltip_rig_targets_ok,Output Ready: Cluster ({0} rig(s)) linked to {1} storage target(s).
 tooltip_rig_total,Lifetime Produced: {0} Tokens
 
 # Token Storage Array
@@ -137,54 +126,17 @@ tooltip_arr_upg_ingot_max,Media Grid: MAX (Lv.3 / 6x4)
 
 # Token Analyzer
 item_token_analyzer_name,Token Analyzer
-item_token_analyzer_desc,"Zero-power diagnostic scanner matching the Water Analyzer footprint. Use on any Token media (including unowned counter items) to permanently reveal Q1-Q4/Q? breakdown, true value, fake labels, and covert Q? adulteration."
+item_token_analyzer_desc,"Zero-power matte-black diagnostic scanner matching the Water/Gene Analyzer casing and activation flow. Double-click or Use to equip, then click any Token media (including unowned counter items) to open the analyzer readout."
 item_token_analyzer_flavor,"Never buy a flagship disk without checking the weights first."
-ui_scan_title,Token Quality Analyzer
-ui_scan_empty,Media: {0} (Empty 0/{1})
+ui_scan_tested_empty,"TESTED\n--"
+ui_scan_labeled_empty,"LABELED\n--"
 ui_scan_no_tokens,No Tokens stored inside.
-ui_scan_header,Target: {0} ({1} / {2} Tokens)
-ui_scan_grade,Labeled: {0}  |  True: {1} (Purity S={2})  [{3}]
-ui_scan_value,True Value: {0} Credits  |  Labeled Quote: {1} Credits
+ui_scan_tested_col,"TESTED\n{0}\nPurity S={1}\nTrue Value: {2} Cr"
+ui_scan_labeled_col,"LABELED\n{0}\nCounter Price: {1} Cr\n[{2}]"
 ui_scan_warn_overt,CONTRABAND ALERT: Overt Q? concentration {0}% (>= 25%)!
 ui_scan_warn_covert,WARNING: Covert Q? adulteration detected ({0} Q?, {1}%)!
 ui_scan_warn_clean,Contraband Check: Clean (0 Q?)
-ui_scan_btn_confront,Confront Fake Label
-ui_scan_btn_match,Match Label to True Grade
-ui_scan_msg_confronted,Exposed mislabel! Counter quote adjusted to true grade.
-ui_scan_msg_matched,Label calibrated to true grade.
-ui_scan_status_ready,Scan saved to item tooltip until mixed or relabeled.
 dialog_confront_fake_token,"Alright, alright — your scanner caught it. I'll price it at its true grade."
-
-# Token Machine Rack
-item_token_bay_name,Token Machine Rack
-item_token_bay_desc_v3,"Dedicated 12x10 Token Machine Zone. Place Compute Rigs orthogonally adjacent to Storage Arrays or writable disks for clusters & nightly output; accounts inside route into arrays in this rack first."
-item_token_bay_flavor,"Keep your relay arrays, compute clusters, and accounts neatly wired."
-ui_bay_panel_zone,Token Machine Zone
-ui_bay_panel_ctrl,Relay
-ui_bay_btn_console,Relay Console
-tooltip_bay_summary_v3,"Rack: {0} Array(s) ({1}/{2}) | {3} Rig(s) ({4} active) | {5} ON / {6} OFF Account(s)"
-tooltip_bay_risky,Warning: {0} enabled account(s) carry ban risk tonight!
-tooltip_bay_yield,Rack Projected Tonight: +{0} Tokens
-tooltip_bay_hint,Dedicated Token Machine Zone (12x10). Right-click Configure for Relay Console.
-
-# Relay Console v0.3
-ui_console_title,Token Relay Operations Console
-ui_console_arrays_v3,Storage Arrays ({0}): {1} / {2} Tokens  |  True Val: {3} Credits
-ui_console_bands_v3,Array Stock: {0}
-ui_console_loose_v3,Loose Media: {0} Disk(s), {1} Flash Chip(s) ({2} Tokens)
-ui_console_last_night_v3,Last Night Stored: +{0} (Accounts: +{1} | Rigs: +{2})
-ui_console_last_lost, | Lost(Full): {0}
-ui_console_last_night_banned, | Banned: {0}
-ui_console_repeat_on,Q? Repeat Hooked Buff: {0}/3 stacks ({1}d left) -> Buyer Spawn +{2}%, Budget +{2}%
-ui_console_repeat_off,Q? Repeat Hooked Buff: Inactive (0/3)
-ui_console_accounts_v3,Accounts (2x2): {0} ON / {1} OFF / {2} Exp / {3} Ban  ->  Tonight: +{4}
-ui_console_ban_risk,Ban Risk Tonight: {0} enabled account(s) at risk (Max: {1}%)
-ui_console_ban_safe,Ban Risk Tonight: All enabled accounts clean (0%)
-ui_console_rigs_v3,Compute Rigs: {0} Ready / {1} Idle (No Pwr/Target)  ->  Tonight: +{2}
-ui_console_tonight,Projected Tonight Total: +{0} Tokens
-ui_console_btn_refresh,Refresh
-ui_console_msg_refreshed,Refreshed physical relay inventory and risk telemetry.
-ui_console_ready_v3,"Tip: All Tokens live physically in Storage Arrays & Media. Open an Array to blend exact Q4/Q3/Q?/Q2/Q1 mixes."
 
 # Customers
 client_token_buyer_name,Lower-Level Token Buyer
@@ -198,7 +150,7 @@ client_token_trader_greet,"Bringing blank and loaded Token disks to trade — an
 client_acc_broker_name,Account & Flash Scalper
 client_acc_broker_greet_v3,"Freshly pulled 2x2 subscription accounts and one-time flash chips! Hot accounts go cheap — pause 'em to cool down before running!"
 client_hw_dealer_name,Compute Hardware Dealer
-client_hw_dealer_greet_v3,"Scaling up your Token relay? I carry Compute Rigs, Token Storage Arrays, Token Analyzers, dedicated Racks, and Enterprise Cold Disks."
+client_hw_dealer_greet_v3,"Scaling up your Token relay? I carry 2x4 Compute Rigs, Token Storage Arrays, Token Analyzers, and Enterprise Cold Disks."
 client_token_wrong_item,"I only buy valid Token media or active accounts — not empty, expired, or banned junk."
 client_token_right_item,"Verified. That is valid Token value."
 client_broker_below_grade,"Too low grade or contraband. I only buy compliant Full-Spec / Flagship media or high-tier accounts."
@@ -210,11 +162,11 @@ client_broker_caught_report,"Fraudulent label or contraband Q? trace detected! I
 net_tab_relay,Token Relay
 net_sub_relay,Relay Infrastructure
 net_upg_starter_title,Relay Starter Package
-net_upg_starter_desc,"Delivers a 12x10 Token Machine Rack, 1 Token Storage Array, 1 Token Analyzer, 2 Standard 1x2 Disks, and a clean 4-day Black Account."
+net_upg_starter_desc,"Delivers 1 Token Storage Array, 1 Token Analyzer, 2 Standard 1x2 Disks, and a clean 4-day Black Account. Place hardware directly in your vanilla Machine Bay."
 net_upg_rig_title,Token Compute Rig Package
-net_upg_rig_desc_v3,"Delivers a 3x3 Token Compute Rig and 1 Standard 1x2 Disk. Accepts vanilla Universal modules; place orthogonally next to an Array or disk to output overnight."
+net_upg_rig_desc_v3,"Delivers a 2x4 Token Compute Rig and 1 Standard 1x2 Disk. Accepts vanilla Universal modules; adjacent Rigs form a connected cluster sharing all adjacent storage targets."
 net_upg_extra_rig_title,Order Additional Compute Rig
-net_upg_extra_rig_desc_v3,"Repeatable every 5 days: delivers an extra 3x3 Token Compute Rig to build an adjacent Compute Cluster (+15% Perf, +12% Qual per neighbor)."
+net_upg_extra_rig_desc_v3,"Repeatable every 5 days: delivers an extra 2x4 Token Compute Rig to expand a connected Compute Cluster (+15% Perf, +12% Qual per neighbor, shared output routing)."
 net_upg_hd_title,High-Density Storage Pack
 net_upg_hd_desc,"Repeatable every 6 days: delivers 1 extra Token Storage Array and 1 Enterprise Cold Disk (2x2, 3,200 cap, LUXURY). Upgrade capacity/slots with Electronic Parts & Metal Ingots."
 

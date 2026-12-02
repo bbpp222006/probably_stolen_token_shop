@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 namespace TokenShop
 {
@@ -33,7 +32,6 @@ namespace TokenShop
 
         public int Total => q1 + q2 + q3 + qx + q4;
         public bool IsEmpty => Total <= 0;
-        public bool HasContrabandQx => qx > 0;
         public double QxRatio => Total > 0 ? (double)qx / Total : 0.0;
         public bool IsOvertContraband => qx > 0 && QxRatio >= 0.25;
         public bool IsCovertContraband => qx > 0 && QxRatio < 0.25;
@@ -91,7 +89,6 @@ namespace TokenShop
         public const double MULT_Q1 = 0.60;
         public const double MULT_Q2 = 1.00;
         public const double MULT_Q3 = 1.55;
-        public const double MULT_QX = 1.55;
         public const double MULT_Q4 = 2.40;
 
         public const int BAND_Q1 = 0;

@@ -8,3 +8,14 @@ C:\code\probably_stolen_token_shop\bin\Debug\netstandard2.1\TokenShop.dll
 C:\code\probably_stolen_token_shop\bin\Debug\netstandard2.1\TokenShop.pdb
 C:\code\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.dll
 C:\code\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.pdb
+E:\work\codex\probably_stolen_token_shop\bin\Debug\netstandard2.1\TokenShop.deps.json
+E:\work\codex\probably_stolen_token_shop\bin\Debug\netstandard2.1\TokenShop.dll
+E:\work\codex\probably_stolen_token_shop\bin\Debug\netstandard2.1\TokenShop.pdb
+E:\work\codex\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.csproj.AssemblyReference.cache
+E:\work\codex\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.GeneratedMSBuildEditorConfig.editorconfig
+E:\work\codex\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.AssemblyInfoInputs.cache
+E:\work\codex\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.AssemblyInfo.cs
+E:\work\codex\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.csproj.CoreCompileInputs.cache
+E:\work\codex\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.sourcelink.json
+E:\work\codex\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.dll
+E:\work\codex\probably_stolen_token_shop\obj\Debug\netstandard2.1\TokenShop.pdb

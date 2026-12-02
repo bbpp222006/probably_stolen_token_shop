@@ -199,9 +199,6 @@ namespace TokenShop
         public static bool IsBanned(GameItem item) =>
             IsAccount(item) && item.GetTagReadonly(TOKEN_ACC_BANNED_BOOL).GetBool();
 
-        public static bool IsExpired(GameItem item) =>
-            IsAccount(item) && !IsBanned(item) && GetDaysLeft(item) <= 0;
-
         public static bool IsValid(GameItem item) =>
             IsAccount(item) && !IsBanned(item) && GetDaysLeft(item) > 0;
 
@@ -239,7 +236,6 @@ namespace TokenShop
 
             GameItem item = ItemDirectory.CreateEmptyItem(TokenConfig.ItemIdTokenAccount);
             item.EnableTag(TOKEN_ACCOUNT_TAG);
-            item.EnableTag("CONFIGURE_TAG");
 
             item.ModifyTag(TOKEN_ACC_TYPE_STRING, s => s.Enable().SetString(spec.typeId));
             item.ModifyTag(TOKEN_ACC_DAYS_LEFT_INT, s => s.Enable().SetInt(days));
@@ -327,10 +323,7 @@ namespace TokenShop
             if (!IsValid(item)) return;
             bool next = !IsEnabled(item);
             item.ModifyTag(TOKEN_ACC_ENABLED_BOOL, s => s.Enable().SetBool(next));
-            if (AudioManager.Instance != null)
-            {
-                AudioManager.Instance.Play3("click_vintage");
-            }
+            TokenConfig.PlaySound3("click_vintage");
             RefreshAccountState(item);
         }
 
@@ -349,7 +342,7 @@ namespace TokenShop
         /// </summary>
         public static int AddHeatToAllOwnedAccounts(int heatDelta)
         {
-            if (PlayerStore.Instance == null || heatDelta <= 0) return 0;
+            if (!PlayerStore.HasInstance || heatDelta <= 0) return 0;
             int affected = 0;
             HashSet<GameItem> seen = new HashSet<GameItem>();
             foreach (GameItem item in PlayerStore.Instance.FindAllItem())
@@ -369,7 +362,6 @@ namespace TokenShop
         {
             if (item == null) return;
             item.EnableTag(TOKEN_ACCOUNT_TAG);
-            item.EnableTag("CONFIGURE_TAG");
             if (string.IsNullOrEmpty(item.GetTagReadonly(TOKEN_ACC_TYPE_STRING).GetString()))
             {
                 item.ModifyTag(TOKEN_ACC_TYPE_STRING, s => s.Enable().SetString(TYPE_BLACK));
@@ -385,15 +377,6 @@ namespace TokenShop
             item.mayToggleSlotItemFunc = (self, _, __) => GeneralHelper.IsItemOwned(self) && IsValid(self);
             item.canToggleSlotItemFunc = (self, _, __) => GeneralHelper.IsItemOwned(self) && IsValid(self);
             item.onToggleSlotItemFunc = (self, _, __) => ToggleAccount(self);
-
-            // Right-click -> Configure: open Relay Overview Console
-            item.onConfigureSlotItemFunc = (self, _, __) =>
-            {
-                if (GeneralHelper.IsItemEffectivelyOwned(self))
-                {
-                    TokenRelayConsoleUI.OpenConsole();
-                }
-            };
 
             // Dimmed pause badge when disabled so the player can still see which of the 6 accounts it is
             item.getItemSpriteModifierForItemFunc = self =>
@@ -507,8 +490,8 @@ namespace TokenShop
             string typeName = TokenConfig.Loc(spec.locNameKey, spec.fallbackName);
 
             string spriteKey = banned ? SPRITE_BANNED : (daysLeft > 0 ? spec.spriteKey : SPRITE_EXPIRED);
-            item.SetSpriteAndShapeFromMod(TokenConfig.ModId, spriteKey);
-            Ensure2x2Shape(item);
+            TokenConfig.ApplyModSprite(item, spriteKey);
+            TokenConfig.EnsureShape(item, 2, 2);
 
             item.flavorText = TokenConfig.Loc(
                 "item_token_account_flavor",
@@ -665,14 +648,6 @@ namespace TokenShop
             if (y.q2 > 0) parts.Add($"{y.q2} Q2");
             if (y.q1 > 0) parts.Add($"{y.q1} Q1");
             return string.Join(" + ", parts);
-        }
-
-        private static void Ensure2x2Shape(GameItem item)
-        {
-            if (item.shape == null || item.shape.width != 2 || item.shape.height != 2)
-            {
-                item.SetShape(new GridShapeBuilder(2, 2).SetDataFill(1).Build());
-            }
         }
     }
 }

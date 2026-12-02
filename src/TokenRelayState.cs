@@ -23,7 +23,7 @@ namespace TokenShop
 
         public static int GetRepeatStacks()
         {
-            if (PlayerStore.Instance == null) return 0;
+            if (!PlayerStore.HasInstance) return 0;
             int days = ModHelper.GetModDataInt(TokenConfig.ModId, RepeatDaysLeftKey, 0);
             if (days <= 0) return 0;
             return Mathf.Clamp(ModHelper.GetModDataInt(TokenConfig.ModId, RepeatStacksKey, 0), 0, MAX_REPEAT_STACKS);
@@ -31,7 +31,7 @@ namespace TokenShop
 
         public static int GetRepeatDaysLeft()
         {
-            if (PlayerStore.Instance == null) return 0;
+            if (!PlayerStore.HasInstance) return 0;
             int stacks = ModHelper.GetModDataInt(TokenConfig.ModId, RepeatStacksKey, 0);
             if (stacks <= 0) return 0;
             return Math.Max(0, ModHelper.GetModDataInt(TokenConfig.ModId, RepeatDaysLeftKey, 0));
@@ -54,7 +54,7 @@ namespace TokenShop
         /// </summary>
         public static int OnSoldContrabandQx(int qxAmount, int totalAmount)
         {
-            if (PlayerStore.Instance == null || qxAmount <= 0 || totalAmount <= 0)
+            if (!PlayerStore.HasInstance || qxAmount <= 0 || totalAmount <= 0)
             {
                 return 0;
             }
@@ -78,7 +78,7 @@ namespace TokenShop
 
         public static void OnNightDecayRepeatBuff()
         {
-            if (PlayerStore.Instance == null) return;
+            if (!PlayerStore.HasInstance) return;
             int days = GetRepeatDaysLeft();
             if (days <= 0) return;
             int nextDays = days - 1;
@@ -95,7 +95,7 @@ namespace TokenShop
 
         public static void BeginNightTracking()
         {
-            if (PlayerStore.Instance == null) return;
+            if (!PlayerStore.HasInstance) return;
             ModHelper.SetModDataInt(TokenConfig.ModId, LastNightAccTokensKey, 0);
             ModHelper.SetModDataInt(TokenConfig.ModId, LastNightRigTokensKey, 0);
             ModHelper.SetModDataInt(TokenConfig.ModId, LastNightOverflowLostKey, 0);
@@ -104,7 +104,7 @@ namespace TokenShop
 
         public static void RecordAccountProduction(int stored, int lost)
         {
-            if (PlayerStore.Instance == null) return;
+            if (!PlayerStore.HasInstance) return;
             if (stored > 0)
             {
                 int cur = ModHelper.GetModDataInt(TokenConfig.ModId, LastNightAccTokensKey, 0);
@@ -119,7 +119,7 @@ namespace TokenShop
 
         public static void RecordRigProduction(int stored, int lost)
         {
-            if (PlayerStore.Instance == null) return;
+            if (!PlayerStore.HasInstance) return;
             if (stored > 0)
             {
                 int cur = ModHelper.GetModDataInt(TokenConfig.ModId, LastNightRigTokensKey, 0);
@@ -134,21 +134,21 @@ namespace TokenShop
 
         public static void RecordAccountBanned()
         {
-            if (PlayerStore.Instance == null) return;
+            if (!PlayerStore.HasInstance) return;
             int cur = ModHelper.GetModDataInt(TokenConfig.ModId, LastNightBannedAccKey, 0);
             ModHelper.SetModDataInt(TokenConfig.ModId, LastNightBannedAccKey, cur + 1);
         }
 
         public static int GetLastNightAccountTokens() =>
-            PlayerStore.Instance == null ? 0 : Math.Max(0, ModHelper.GetModDataInt(TokenConfig.ModId, LastNightAccTokensKey, 0));
+            !PlayerStore.HasInstance ? 0 : Math.Max(0, ModHelper.GetModDataInt(TokenConfig.ModId, LastNightAccTokensKey, 0));
 
         public static int GetLastNightRigTokens() =>
-            PlayerStore.Instance == null ? 0 : Math.Max(0, ModHelper.GetModDataInt(TokenConfig.ModId, LastNightRigTokensKey, 0));
+            !PlayerStore.HasInstance ? 0 : Math.Max(0, ModHelper.GetModDataInt(TokenConfig.ModId, LastNightRigTokensKey, 0));
 
         public static int GetLastNightOverflowLost() =>
-            PlayerStore.Instance == null ? 0 : Math.Max(0, ModHelper.GetModDataInt(TokenConfig.ModId, LastNightOverflowLostKey, 0));
+            !PlayerStore.HasInstance ? 0 : Math.Max(0, ModHelper.GetModDataInt(TokenConfig.ModId, LastNightOverflowLostKey, 0));
 
         public static int GetLastNightBannedAccounts() =>
-            PlayerStore.Instance == null ? 0 : Math.Max(0, ModHelper.GetModDataInt(TokenConfig.ModId, LastNightBannedAccKey, 0));
+            !PlayerStore.HasInstance ? 0 : Math.Max(0, ModHelper.GetModDataInt(TokenConfig.ModId, LastNightBannedAccKey, 0));
     }
 }

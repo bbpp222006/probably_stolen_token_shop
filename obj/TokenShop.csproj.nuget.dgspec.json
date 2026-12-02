@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\code\\probably_stolen_token_shop\\TokenShop.csproj": {}
+    "E:\\work\\codex\\probably_stolen_token_shop\\TokenShop.csproj": {}
   },
   "projects": {
-    "C:\\code\\probably_stolen_token_shop\\TokenShop.csproj": {
+    "E:\\work\\codex\\probably_stolen_token_shop\\TokenShop.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\code\\probably_stolen_token_shop\\TokenShop.csproj",
+        "projectUniqueName": "E:\\work\\codex\\probably_stolen_token_shop\\TokenShop.csproj",
         "projectName": "TokenShop",
-        "projectPath": "C:\\code\\probably_stolen_token_shop\\TokenShop.csproj",
-        "packagesPath": "J:\\rev_tools\\nuget_packages",
-        "outputPath": "C:\\code\\probably_stolen_token_shop\\obj\\",
+        "projectPath": "E:\\work\\codex\\probably_stolen_token_shop\\TokenShop.csproj",
+        "packagesPath": "C:\\Users\\glider\\.nuget\\packages\\",
+        "outputPath": "E:\\work\\codex\\probably_stolen_token_shop\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\varitia\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\glider\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "netstandard2.1"
@@ -24,7 +24,6 @@
         },
         "frameworks": {
           "netstandard2.1": {
-            "framework": "netstandard2.1",
             "targetAlias": "netstandard2.1",
             "projectReferences": {}
           }
@@ -38,12 +37,10 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        },
-        "SdkAnalysisLevel": "10.0.400"
+        }
       },
       "frameworks": {
         "netstandard2.1": {
-          "framework": "netstandard2.1",
           "targetAlias": "netstandard2.1",
           "imports": [
             "net461",
@@ -56,18 +53,12 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "NETStandard.Library.Ref",
-              "version": "[2.1.0, 2.1.0]"
-            }
-          ],
           "frameworkReferences": {
             "NETStandard.Library": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "J:\\rev_tools\\dotnet\\sdk\\10.0.404\\RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.428\\RuntimeIdentifierGraph.json"
         }
       }
     }

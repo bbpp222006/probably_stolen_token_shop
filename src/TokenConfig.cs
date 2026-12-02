@@ -15,11 +15,6 @@ namespace TokenShop
         public const string ItemIdTokenComputeRig = "token_compute_rig";
         public const string ItemIdTokenStorageArray = "token_storage_array";
         public const string ItemIdTokenAnalyzer = "token_analyzer";
-        public const string ItemIdTokenMachineBay = "token_machine_bay";
-
-        // Legacy v0.2 IDs (kept as aliases on load for save safety)
-        public const string LegacyItemIdTokenDisk = "token_disk";
-        public const string LegacyItemIdTokenApiKey = "token_api_key";
 
         // Custom Item Type
         public const string ItemTypeToken = "TOKEN";
@@ -184,15 +179,45 @@ namespace TokenShop
             return null;
         }
 
+        public static bool IsModLoaded =>
+            ModLoader.Mods != null && ModLoader.Mods.Exists(m => m != null && m.Manifest != null && m.Manifest.ID == ModId);
+
+        public static GameItem ApplyModSprite(GameItem item, string spriteKey)
+        {
+            if (item == null || string.IsNullOrEmpty(spriteKey)) return item;
+            if (IsModLoaded)
+            {
+                item.SetSpriteAndShapeFromMod(ModId, spriteKey);
+            }
+            return item;
+        }
+
+        public static void EnsureShape(GameItem item, int width, int height)
+        {
+            if (item != null && (item.shape == null || item.shape.width != width || item.shape.height != height))
+            {
+                item.SetShape(new GridShapeBuilder(width, height).SetDataFill(1).Build());
+            }
+        }
+
+        public static void PlaySound3(string clipName)
+        {
+            if (!IsModLoaded || string.IsNullOrEmpty(clipName)) return;
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.Play3(clipName);
+            }
+        }
+
         public static void PlaySuccessSound()
         {
             if (EmporiumAudioPlayer.Instance != null)
             {
                 EmporiumAudioPlayer.Instance.PlayBeatVictory();
             }
-            else if (AudioManager.Instance != null)
+            else
             {
-                AudioManager.Instance.Play3("scanner_activate");
+                PlaySound3("scanner_activate");
             }
         }
     }

@@ -17,13 +17,18 @@ namespace TokenShop
         {
             RegisterItemType();
             TokenClients.RegisterClientFactories();
-            RegisterNetworkUpgrades();
+            if (PlayerStore.HasInstance)
+            {
+                RegisterNetworkUpgrades();
+            }
 
             ModHook.OnModItemDirectoryInit += OnItemDirectoryInit;
             ModHook.OnCreateTooltipEarly += OnCreateTooltipEarly;
             ModHook.OnGenerateCustomerNormal += TokenClients.OnGenerateCustomers;
             ModHook.OnPlaceInventorInventoryItemLate += OnPlaceInventorItems;
+            ModHook.OnGameLoadedInit += OnGameLoadedInit;
             ModHook.OnGameLoadedNormal += OnGameLoaded;
+            ModHook.OnNewGameStarted += OnNewGameStarted;
             ModHook.OnGoingSleepEarly += OnGoingSleepEarly;
             ModHook.OnGoingSleepLate += OnGoingSleepLate;
 
@@ -42,7 +47,9 @@ namespace TokenShop
             ModHook.OnCreateTooltipEarly -= OnCreateTooltipEarly;
             ModHook.OnGenerateCustomerNormal -= TokenClients.OnGenerateCustomers;
             ModHook.OnPlaceInventorInventoryItemLate -= OnPlaceInventorItems;
+            ModHook.OnGameLoadedInit -= OnGameLoadedInit;
             ModHook.OnGameLoadedNormal -= OnGameLoaded;
+            ModHook.OnNewGameStarted -= OnNewGameStarted;
             ModHook.OnGoingSleepEarly -= OnGoingSleepEarly;
             ModHook.OnGoingSleepLate -= OnGoingSleepLate;
 
@@ -64,13 +71,8 @@ namespace TokenShop
             directory.Add(TokenConfig.ItemIdTokenComputeRig, () => TokenComputeRigHelper.CreateComputeRig());
             directory.Add(TokenConfig.ItemIdTokenStorageArray, () => TokenStorageArrayHelper.CreateStorageArray());
             directory.Add(TokenConfig.ItemIdTokenAnalyzer, () => TokenAnalyzerHelper.CreateAnalyzer());
-            directory.Add(TokenConfig.ItemIdTokenMachineBay, () => TokenMachineBayHelper.CreateTokenMachineBay());
 
-            // Backward-compatible legacy factories for v0.2 saves
-            directory.Add(TokenConfig.LegacyItemIdTokenDisk, () => TokenMediaHelper.CreateStandardDisk());
-            directory.Add(TokenConfig.LegacyItemIdTokenApiKey, () => TokenMediaHelper.CreateFlashChip(160));
-
-            _log?.Log("Registered v0.3 Token Relay items (flash_chip, disk_std, disk_ent, account, compute_rig, storage_array, analyzer, machine_bay).");
+            _log?.Log("Registered v0.3 Token Relay items (flash_chip, disk_std, disk_ent, account, compute_rig, storage_array, analyzer).");
         }
 
         private void OnCreateTooltipEarly(RichTextBuilder builder, GameItem item)
@@ -79,12 +81,11 @@ namespace TokenShop
             TokenAccountHelper.AppendTooltip(builder, item);
             TokenComputeRigHelper.AppendTooltip(builder, item);
             TokenStorageArrayHelper.AppendTooltip(builder, item);
-            TokenMachineBayHelper.AppendTooltip(builder, item);
         }
 
         private void OnPlaceInventorItems(List<GameItem> ownedItems)
         {
-            if (PlayerStore.Instance == null) return;
+            if (!PlayerStore.HasInstance) return;
             if (RNG.Roll(50))
             {
                 PlayerStore.Instance.AddDirectSellingItemToTable(ModHelper.SpawnItem(TokenConfig.ItemIdDiskStandard));
@@ -95,8 +96,19 @@ namespace TokenShop
             }
         }
 
+        private void OnGameLoadedInit()
+        {
+            RegisterNetworkUpgrades();
+        }
+
+        private void OnNewGameStarted(string startType)
+        {
+            RegisterNetworkUpgrades();
+        }
+
         private void OnGameLoaded()
         {
+            RegisterNetworkUpgrades();
             CloseAllModWindows();
             _log?.Log("Save loaded. Q? Repeat Buff: " + TokenRelayState.GetRepeatStacks() + "/3 (" + TokenRelayState.GetRepeatDaysLeft() + "d).");
         }
@@ -105,10 +117,12 @@ namespace TokenShop
         {
             CloseAllModWindows();
             TokenRelayState.BeginNightTracking();
+            TokenComputeRigHelper.BeginNightSnapshot();
         }
 
         private void OnGoingSleepLate()
         {
+            TokenComputeRigHelper.EndNightSnapshot();
             TokenRelayState.OnNightDecayRepeatBuff();
 
             int acc = TokenRelayState.GetLastNightAccountTokens();
@@ -126,17 +140,18 @@ namespace TokenShop
         {
             TokenMediaHelper.CloseWindows();
             TokenAnalyzerHelper.CloseWindow();
-            TokenRelayConsoleUI.Close();
         }
 
         private void RegisterNetworkUpgrades()
         {
+            if (!PlayerStore.HasInstance) return;
+
             ModHelper.SetNetworkTabLabel(
                 TokenConfig.NetworkTabId,
                 () => TokenConfig.Loc("net_tab_relay", "Token Relay")
             );
 
-            // 1. Starter Pack (400): 12x10 Rack + Storage Array + Token Analyzer + 2x Std Disk + 1x clean 4-day Black Account
+            // 1. Starter Pack (400): Storage Array + Token Analyzer + 2x Std Disk + 1x clean 4-day Black Account
             ModHelper.AddNetworkUpgrade(
                 TokenConfig.ModId,
                 TokenConfig.UpgradeStarterPackId,
@@ -145,13 +160,12 @@ namespace TokenShop
                 title: () => TokenConfig.Loc("net_upg_starter_title", "Relay Starter Package"),
                 description: () => TokenConfig.Loc(
                     "net_upg_starter_desc",
-                    "Delivers a 12x10 Token Machine Rack, 1 Token Storage Array, 1 Token Analyzer, 2 Standard 1x2 Disks, and a clean 4-day Black Account to your back counter."
+                    "Delivers 1 Token Storage Array, 1 Token Analyzer, 2 Standard 1x2 Disks, and a clean 4-day Black Account to your back counter. Place your hardware in the vanilla Machine Bay."
                 ),
                 onUnlock: () =>
                 {
                     if (EmporiumEntry.Instance == null) return;
                     GameInventory back = EmporiumEntry.Instance.backInvinvElement;
-                    GraphUtils.EmporiumTryAdd(back, ModHelper.SetItemOwnerShip(ModHelper.SpawnItem(TokenConfig.ItemIdTokenMachineBay), true));
                     GraphUtils.EmporiumTryAdd(back, ModHelper.SetItemOwnerShip(ModHelper.SpawnItem(TokenConfig.ItemIdTokenStorageArray), true));
                     GraphUtils.EmporiumTryAdd(back, ModHelper.SetItemOwnerShip(ModHelper.SpawnItem(TokenConfig.ItemIdTokenAnalyzer), true));
                     GraphUtils.EmporiumTryAdd(back, ModHelper.SetItemOwnerShip(ModHelper.SpawnItem(TokenConfig.ItemIdDiskStandard), true));
@@ -159,7 +173,7 @@ namespace TokenShop
                     GraphUtils.EmporiumTryAdd(back, ModHelper.SetItemOwnerShip(TokenAccountHelper.SpawnAccount(TokenAccountHelper.TYPE_BLACK, customDays: 4, stolenHeat: 0), true));
                 },
                 tab: TokenConfig.NetworkTabId,
-                iconKey: TokenConfig.ModId + ":" + TokenMachineBayHelper.SPRITE_KEY,
+                iconKey: TokenConfig.ModId + ":" + TokenStorageArrayHelper.SPRITE_KEY,
                 subtitleLabel: () => TokenConfig.Loc("net_sub_relay", "Relay Infrastructure"),
                 recommended: true
             );
@@ -173,7 +187,7 @@ namespace TokenShop
                 title: () => TokenConfig.Loc("net_upg_rig_title", "Token Compute Rig Package"),
                 description: () => TokenConfig.Loc(
                     "net_upg_rig_desc_v3",
-                    "Delivers a 3x3 Token Compute Rig and 1 Standard 1x2 Disk. Uses vanilla Universal modules; place orthogonally next to a Storage Array or disk to output overnight."
+                    "Delivers a 2x4 Token Compute Rig and 1 Standard 1x2 Disk. Uses vanilla Universal modules; adjacent Rigs form a connected cluster that shares all adjacent storage targets."
                 ),
                 onUnlock: () =>
                 {
@@ -197,7 +211,7 @@ namespace TokenShop
                 title: () => TokenConfig.Loc("net_upg_extra_rig_title", "Order Additional Compute Rig"),
                 description: () => TokenConfig.Loc(
                     "net_upg_extra_rig_desc_v3",
-                    "Repeatable every 5 days: delivers an extra 3x3 Token Compute Rig to build an orthogonally adjacent Compute Cluster (+15% Perf, +12% Qual per neighbor)."
+                    "Repeatable every 5 days: delivers an extra 2x4 Token Compute Rig to expand a connected Compute Cluster (+15% Perf, +12% Qual per neighbor, shared output routing)."
                 ),
                 onUnlock: () =>
                 {
@@ -260,7 +274,6 @@ namespace TokenShop
             // Spawn category
             ModHelper.AddDebugFunction(TokenConfig.ModId, ModHelper.DEBUG_CATEGORY_SPAWN, "Token Starter Kit", () =>
             {
-                ModHelper.MoveItemToInventory(ModHelper.SetItemOwnerShip(ModHelper.SpawnItem(TokenConfig.ItemIdTokenMachineBay), true));
                 ModHelper.MoveItemToInventory(ModHelper.SetItemOwnerShip(ModHelper.SpawnItem(TokenConfig.ItemIdTokenStorageArray), true));
                 ModHelper.MoveItemToInventory(ModHelper.SetItemOwnerShip(ModHelper.SpawnItem(TokenConfig.ItemIdTokenComputeRig), true));
                 ModHelper.MoveItemToInventory(ModHelper.SetItemOwnerShip(ModHelper.SpawnItem(TokenConfig.ItemIdTokenAnalyzer), true));
@@ -306,11 +319,6 @@ namespace TokenShop
             });
 
             // Command category
-            ModHelper.AddDebugFunction(TokenConfig.ModId, ModHelper.DEBUG_CATEGORY_COMMAND, "Open Relay Console", () =>
-            {
-                TokenRelayConsoleUI.OpenConsole();
-            }, tall: true);
-
             ModHelper.AddDebugFunction(TokenConfig.ModId, ModHelper.DEBUG_CATEGORY_COMMAND, "Q? Repeat Buff +1", () =>
             {
                 TokenRelayState.OnSoldContrabandQx(40, 200);

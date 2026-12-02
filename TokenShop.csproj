@@ -6,6 +6,9 @@
     <AssemblyName>TokenShop</AssemblyName>
     <RootNamespace>TokenShop</RootNamespace>
     <DebugType>portable</DebugType>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**</DefaultItemExcludes>
+    <GameDir Condition="'$(GameDir)' == '' And Exists('D:\Steam\steamapps\common\Probably Stolen')">D:\Steam\steamapps\common\Probably Stolen</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' And Exists('C:\Program Files (x86)\Steam\steamapps\common\Probably Stolen')">C:\Program Files (x86)\Steam\steamapps\common\Probably Stolen</GameDir>
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Probably Stolen</GameDir>
     <ManagedDir>$(GameDir)\Probably Stolen_Data\Managed</ManagedDir>
     <ModDeployDir>$(GameDir)\Mods\TokenShop</ModDeployDir>

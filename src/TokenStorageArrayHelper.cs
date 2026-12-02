@@ -49,8 +49,6 @@ namespace TokenShop
         public static int GetBuiltInCapacity(GameItem array) => BuiltInCapacities[GetCapLevel(array)];
 
         public static GameGridInventory GetMediaGrid(GameItem array) => MachineHelper.GetBodyStorage(array, 0) as GameGridInventory;
-        public static GameSlotInventory GetInputSlot(GameItem array) => MachineHelper.GetBodyStorage(array, 1) as GameSlotInventory;
-        public static GameSlotInventory GetOutputSlot(GameItem array) => MachineHelper.GetBodyStorage(array, 2) as GameSlotInventory;
 
         public static TokenBundle GetBuiltInBundle(GameItem array)
         {
@@ -226,7 +224,7 @@ namespace TokenShop
         /// </summary>
         public static TokenBundle DepositFromAccount(GameItem account, TokenBundle incoming)
         {
-            if (PlayerStore.Instance == null || incoming.IsEmpty) return TokenBundle.Empty;
+            if (!PlayerStore.HasInstance || incoming.IsEmpty) return TokenBundle.Empty;
 
             List<GameItem> sameRack = new List<GameItem>();
             List<GameItem> otherArrays = new List<GameItem>();
@@ -410,7 +408,6 @@ namespace TokenShop
             }
 
             MachineryButton writeBtn = new MachineryButton(TokenConfig.Loc("ui_arr_btn_write", "Write"));
-            MachineryButton consoleBtn = new MachineryButton(TokenConfig.Loc("ui_rig_btn_console", "Relay Console"), () => TokenRelayConsoleUI.OpenConsole());
 
             // Right: Output slot (where written media moves automatically after clicking Write)
             GameSlotInventory outputSlot = new GameSlotInventory();
@@ -436,7 +433,7 @@ namespace TokenShop
                         sliderRows[2],
                         sliderRows[3],
                         sliderRows[4],
-                        MachineryStack.Horizontal(writeBtn, consoleBtn)
+                        writeBtn
                     ),
                     "allocator"
                 ),
@@ -455,9 +452,9 @@ namespace TokenShop
                 GeneralHelper.IsItemOwned(added) && TokenMediaHelper.IsWritableMedia(added);
 
             GameItem array = ItemDirectory.CreateEmptyItem(TokenConfig.ItemIdTokenStorageArray)
-                .SetContentWindow(contentWindow)
-                .SetSpriteAndShapeFromMod(TokenConfig.ModId, SPRITE_KEY);
-            Ensure3x3Shape(array);
+                .SetContentWindow(contentWindow);
+            TokenConfig.ApplyModSprite(array, SPRITE_KEY);
+            TokenConfig.EnsureShape(array, 3, 3);
 
             array.name = TokenConfig.Loc("item_token_array_name", "Token Storage Array");
             array.shortDescription = TokenConfig.Loc(
@@ -471,7 +468,6 @@ namespace TokenShop
             array.EnableTag("CONTAINER_TAG");
             array.EnableTag("IMPORTANT_TAG");
             array.EnableTag("manufacture");
-            array.EnableTag("CONFIGURE_TAG");
             array.EnableTag(TOKEN_STORAGE_ARRAY_TAG);
 
             array.ModifyTag(TOKEN_ARR_CAP_LV_INT, s => s.Enable().SetInt(0));
@@ -533,7 +529,7 @@ namespace TokenShop
                     TokenGrade g = TokenQuality.ComputeTrueGrade(preview);
                     string qxNote = preview.qx > 0 ? $" (Q? {(preview.QxRatio * 100.0):0.#}%)" : "";
                     targetSummaryText.SetText($"{sumDesired}/{diskCap} -> {TokenQuality.GetGradeShortName(g)}{qxNote}");
-                    if (sumDesired >= 0) writeBtn.Enable();
+                    writeBtn.Enable();
                 }
             }
 
@@ -731,22 +727,13 @@ namespace TokenShop
                 })
             );
 
-            array.onConfigureSlotItemFunc = (self, _, __) =>
-            {
-                if (GeneralHelper.IsItemEffectivelyOwned(self))
-                {
-                    TokenRelayConsoleUI.OpenConsole();
-                }
-            };
-
             array.onLoaded = (Action<GameItem>)Delegate.Combine(array.onLoaded, (Action<GameItem>)(loaded =>
             {
                 loaded.EnableTag("CONTAINER_TAG");
                 loaded.EnableTag("IMPORTANT_TAG");
-                loaded.EnableTag("CONFIGURE_TAG");
                 loaded.EnableTag(TOKEN_STORAGE_ARRAY_TAG);
-                loaded.SetSpriteAndShapeFromMod(TokenConfig.ModId, SPRITE_KEY);
-                Ensure3x3Shape(loaded);
+                TokenConfig.ApplyModSprite(loaded, SPRITE_KEY);
+                TokenConfig.EnsureShape(loaded, 3, 3);
                 ApplySlotGridSize(loaded);
                 RefreshAllocatorUi();
                 loaded.Validate();
@@ -818,14 +805,6 @@ namespace TokenShop
             else
             {
                 builder.AddLine(TokenConfig.Loc("tooltip_arr_upg_ingot_max", "Media Grid: MAX (Lv.3 / 6x4)"), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
-            }
-        }
-
-        private static void Ensure3x3Shape(GameItem item)
-        {
-            if (item.shape == null || item.shape.width != 3 || item.shape.height != 3)
-            {
-                item.SetShape(new GridShapeBuilder(3, 3).SetDataFill(1).Build());
             }
         }
     }

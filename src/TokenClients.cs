@@ -350,12 +350,6 @@ namespace TokenShop
                         PlayerStore.Instance.AddDirectSellingItemToTable(ModHelper.SpawnItem(TokenConfig.ItemIdTokenAnalyzer));
                     }
 
-                    int bayCount = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.GetItemCountById(TokenConfig.ItemIdTokenMachineBay) : 0;
-                    if (bayCount == 0 || RNG.Roll(40))
-                    {
-                        PlayerStore.Instance.AddDirectSellingItemToTable(ModHelper.SpawnItem(TokenConfig.ItemIdTokenMachineBay));
-                    }
-
                     PlayerStore.Instance.AddDirectSellingItemToTable(ModHelper.SpawnItem(TokenConfig.ItemIdDiskStandard));
                     if (day >= 6)
                     {

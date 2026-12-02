@@ -1,8 +1,5 @@
 is_global = true
 build_property.RootNamespace = TokenShop
-build_property.ProjectDir = C:\code\probably_stolen_token_shop\
+build_property.ProjectDir = E:\work\codex\probably_stolen_token_shop\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
-build_property.CsWinRTUseWindowsUIXamlProjections = false
-build_property.EffectiveAnalysisLevelStyle = 
-build_property.EnableCodeStyleSeverity = 

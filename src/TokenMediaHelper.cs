@@ -34,7 +34,6 @@ namespace TokenShop
 
         private static readonly int[] FlashCapacities = new[] { 80, 120, 160, 200, 320, 480 };
 
-        private const string TransferWindowId = "token_shop.media_transfer";
         private const string LabelWindowId = "token_shop.media_labeler";
 
         public static bool IsTokenMedia(GameItem item)
@@ -47,7 +46,7 @@ namespace TokenShop
             if (!IsTokenMedia(item)) return TokenMediaKind.None;
             int raw = item.GetTagReadonly(TOKEN_MEDIA_KIND_INT).GetInt();
             if (raw >= 1 && raw <= 3) return (TokenMediaKind)raw;
-            if (item.identifier == TokenConfig.ItemIdFlashChip || item.identifier == TokenConfig.LegacyItemIdTokenApiKey)
+            if (item.identifier == TokenConfig.ItemIdFlashChip)
                 return TokenMediaKind.FlashChip;
             if (item.identifier == TokenConfig.ItemIdDiskEnterprise)
                 return TokenMediaKind.EnterpriseDisk;
@@ -302,20 +301,6 @@ namespace TokenShop
             return item;
         }
 
-        public static GameItem SpawnEnterpriseDisk(TokenBundle bundle, TokenGrade? forcedFakeLabel = null)
-        {
-            GameItem item = ModHelper.SpawnItem(TokenConfig.ItemIdDiskEnterprise);
-            if (item != null)
-            {
-                SetBundle(item, bundle, preserveCustomLabel: false, clearAnalyzed: true);
-                if (forcedFakeLabel.HasValue && !bundle.IsEmpty)
-                {
-                    SetLabelGrade(item, forcedFakeLabel.Value, isCustomLabel: true);
-                }
-            }
-            return item;
-        }
-
         public static GameItem SpawnFlashChip(int capacity, TokenBundle bundle, TokenGrade? forcedFakeLabel = null)
         {
             GameItem item = ModHelper.SpawnItem(TokenConfig.ItemIdFlashChip);
@@ -443,7 +428,7 @@ namespace TokenShop
                 }
                 if (CanPourBetween(source, target))
                 {
-                    OpenTransferWindow(source, target);
+                    PourAllBetweenMedia(source, target);
                 }
             };
         }
@@ -488,8 +473,8 @@ namespace TokenShop
             if (kind == TokenMediaKind.FlashChip)
             {
                 string spriteKey = total > 0 ? "token_flash_chip" : "token_flash_chip_empty";
-                item.SetSpriteAndShapeFromMod(TokenConfig.ModId, spriteKey);
-                EnsureShape(item, 1, 1);
+                TokenConfig.ApplyModSprite(item, spriteKey);
+                TokenConfig.EnsureShape(item, 1, 1);
 
                 if (total <= 0)
                 {
@@ -532,8 +517,8 @@ namespace TokenShop
                     }
                 }
 
-                item.SetSpriteAndShapeFromMod(TokenConfig.ModId, prefix + suffix);
-                EnsureShape(item, isEnt ? 2 : 1, 2);
+                TokenConfig.ApplyModSprite(item, prefix + suffix);
+                TokenConfig.EnsureShape(item, isEnt ? 2 : 1, 2);
 
                 if (total <= 0)
                 {
@@ -676,100 +661,15 @@ namespace TokenShop
             }
         }
 
-        public static void OpenTransferWindow(GameItem source, GameItem target)
+        public static TokenBundle PourAllBetweenMedia(GameItem source, GameItem target)
         {
-            if (!CanPourBetween(source, target) || CustomUIManager.Instance == null) return;
-
-            int srcTotal = GetTotalTokens(source);
-            int srcCap = GetCapacity(source);
-            int dstTotal = GetTotalTokens(target);
-            int dstCap = GetCapacity(target);
-            int maxTransfer = Math.Min(srcTotal, GetFreeSpace(target));
-            int halfTransfer = Math.Max(1, maxTransfer / 2);
-            int selectedAmount = maxTransfer;
-
-            bool syncing = false;
-            CustomUIWindow window = null;
-
-            void SetAmount(int val, bool updateInput, bool updateSlider)
+            if (!CanPourBetween(source, target)) return TokenBundle.Empty;
+            TokenBundle moved = TransferBetweenMedia(source, target, GetTotalTokens(source));
+            if (!moved.IsEmpty)
             {
-                selectedAmount = Mathf.Clamp(val, 1, maxTransfer);
-                if (window == null || !window.IsAlive) return;
-                syncing = true;
-                try
-                {
-                    if (updateInput) window.Get("xfer_input")?.SetString(selectedAmount.ToString());
-                    if (updateSlider) window.Get("xfer_slider")?.SetFloat(selectedAmount);
-                }
-                finally
-                {
-                    syncing = false;
-                }
+                TokenConfig.PlaySuccessSound();
             }
-
-            CustomUIBuilder builder = CustomUIManager.Window(
-                    TransferWindowId,
-                    TokenConfig.Loc("ui_xfer_title", "Pour & Mix Tokens"),
-                    CustomUIManager.LAYER_PAPER
-                )
-                .SetSize(460f, 305f)
-                .Center()
-                .SetDraggable(true)
-                .SetCloseOnEscape(true)
-                .AddLabel(TokenConfig.Loc("ui_xfer_source", "Source: {0} ({1}/{2})", source.name, srcTotal, srcCap))
-                .AddLabel(TokenConfig.Loc("ui_xfer_target", "Target: {0} ({1}/{2}, Max: {3})", target.name, dstTotal, dstCap, maxTransfer))
-                .AddLabel(TokenConfig.Loc("ui_xfer_mix_note", "Qualities Q1-Q4 & Q? mix proportionally upon pouring."))
-                .AddSeparator()
-                .AddInput(
-                    TokenConfig.Loc("ui_xfer_placeholder", "Enter amount..."),
-                    selectedAmount.ToString(),
-                    onChanged: text =>
-                    {
-                        if (syncing) return;
-                        if (int.TryParse(text?.Trim(), out int parsed)) SetAmount(parsed, true, true);
-                    },
-                    id: "xfer_input",
-                    onTyping: text =>
-                    {
-                        if (syncing) return;
-                        if (int.TryParse(text?.Trim(), out int parsed)) SetAmount(parsed, false, true);
-                    }
-                )
-                .AddSlider(
-                    1f,
-                    Math.Max(1, maxTransfer),
-                    selectedAmount,
-                    onChanged: v =>
-                    {
-                        if (syncing) return;
-                        SetAmount(Mathf.RoundToInt(v), true, false);
-                    },
-                    wholeNumbers: true,
-                    id: "xfer_slider"
-                )
-                .BeginRow(6f)
-                    .AddButton("10", () => SetAmount(10, true, true))
-                    .AddButton("50", () => SetAmount(50, true, true))
-                    .AddButton("100", () => SetAmount(100, true, true))
-                    .AddButton(TokenConfig.Loc("ui_xfer_btn_half", "Half ({0})", halfTransfer), () => SetAmount(halfTransfer, true, true))
-                    .AddButton(TokenConfig.Loc("ui_xfer_btn_max", "Max ({0})", maxTransfer), () => SetAmount(maxTransfer, true, true))
-                .End()
-                .AddSpace(8f)
-                .BeginRow(6f)
-                    .AddFlexibleSpace()
-                    .AddButton(TokenConfig.Loc("ui_xfer_btn_confirm", "Pour & Mix"), () =>
-                    {
-                        TokenBundle moved = TransferBetweenMedia(source, target, selectedAmount);
-                        if (!moved.IsEmpty)
-                        {
-                            TokenConfig.PlaySuccessSound();
-                        }
-                        CustomUIManager.Instance.CloseWindow(TransferWindowId);
-                    })
-                    .AddButton(TokenConfig.Loc("ui_xfer_btn_cancel", "Cancel"), () => CustomUIManager.Instance.CloseWindow(TransferWindowId))
-                .End();
-
-            window = builder.Show();
+            return moved;
         }
 
         /// <summary>
@@ -804,7 +704,7 @@ namespace TokenShop
                 .SetCloseOnEscape(true)
                 .AddLabel(TokenConfig.Loc("ui_label_target", "Media: {0} ({1} Tokens)", item.name, total))
                 .AddLabel(TokenConfig.Loc("ui_label_current", "Current Label: {0}", TokenQuality.GetGradeName(current)))
-                .AddSeparator()
+                .AddSpace(6f)
                 .AddLabel(TokenConfig.Loc("ui_label_prompt", "Choose printed grade label (forging high labels risks buyer inspection!):"))
                 .AddButton($"{TokenQuality.GetGradeName(TokenGrade.Q1_Low)} (0.60x)", () => ApplyGrade(TokenGrade.Q1_Low))
                 .AddButton($"{TokenQuality.GetGradeName(TokenGrade.Q2_Standard)} (1.00x)", () => ApplyGrade(TokenGrade.Q2_Standard))
@@ -822,16 +722,7 @@ namespace TokenShop
         {
             if (CustomUIManager.Instance != null)
             {
-                CustomUIManager.Instance.CloseWindow(TransferWindowId);
                 CustomUIManager.Instance.CloseWindow(LabelWindowId);
-            }
-        }
-
-        private static void EnsureShape(GameItem item, int w, int h)
-        {
-            if (item.shape == null || item.shape.width != w || item.shape.height != h)
-            {
-                item.SetShape(new GridShapeBuilder(w, h).SetDataFill(1).Build());
             }
         }
     }
